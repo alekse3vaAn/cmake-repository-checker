@@ -8,9 +8,7 @@ string readPath(const string& defaultPath) {
     cout << "Введите путь или нажмите Enter для " << defaultPath << ": ";
     string path;
     getline(cin, path);
-    if (path.empty())
-        return defaultPath;
-    return path;
+    return path.empty() ? defaultPath : path;
 }
 
 void printRepositories(const vector<Repository>& repos) {
@@ -42,53 +40,40 @@ int main() {
 
         if (!getline(cin, choice))
             break;
-        if (choice.size() != 1) {
-            cout << "Введите одну цифру от 0 до 5.\n";
-            continue;
-        }
-
-        switch (choice[0]) {
-        case '1':
+        if (choice == "1") {
             report.clear();
             fileLoaded = parser.loadFile(readPath("example/CMakeLists.txt"));
             if (fileLoaded)
                 cout << "Найдено объявлений: " << parser.getRepositories().size() << "\n";
             else
                 cout << "Не удалось прочитать файл. Проверьте путь.\n";
-            break;
-        case '2':
+        } else if (choice == "2") {
             if (fileLoaded)
                 printRepositories(parser.getRepositories());
             else
                 cout << "Сначала загрузите CMakeLists.txt (пункт 1).\n";
-            break;
-        case '3':
+        } else if (choice == "3") {
             report.clear();
             listLoaded = checker.loadAllowed(readPath("allowed.txt"));
             if (listLoaded)
                 cout << "Список загружен.\n";
             else
                 cout << "Не удалось прочитать список. Проверьте путь.\n";
-            break;
-        case '4':
+        } else if (choice == "4") {
             if (!fileLoaded || !listLoaded) {
                 cout << "Сначала загрузите оба файла (пункты 1 и 3).\n";
-                break;
+            } else {
+                report = checker.checkRepositories(parser.getRepositories());
+                cout << report;
             }
-            report = checker.checkRepositories(parser.getRepositories());
-            cout << report;
-            break;
-        case '5':
+        } else if (choice == "5") {
             if (report.empty())
                 cout << "Сначала выполните проверку (пункт 4).\n";
             else if (checker.saveReport("report.txt", report))
                 cout << "Результат сохранён в report.txt.\n";
             else
                 cout << "Ошибка записи файла.\n";
-            break;
-        case '0':
-            break;
-        default:
+        } else if (choice != "0") {
             cout << "Введите цифру от 0 до 5.\n";
         }
     } while (choice != "0");
