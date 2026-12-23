@@ -1,25 +1,20 @@
-# Проверка Git-репозиториев в CMake
+# CMake Repository Checker
 
-Курсовая работа по программированию, 3 семестр. Вариант SEC3.
+Программа для формирования и контроля списка Git-репозиториев для CMake.
 
-Программа ищет адреса Git-репозиториев в объявлениях `FetchContent_Declare` и сверяет их со списком из `allowed.txt`.
+Порядок запуска программы
 
-## Сборка и запуск
+1. Открыть терминал в корневой папке проекта.
+2. Собрать проект командой cmake -S . -B build && cmake --build build
+3. Запустить программу командой ./build/sec3
+4. По очереди выбрать пункты 1 и 3. Для запуска на примере при каждом запросе пути нажать Enter.
+5. Выполнить проверку (пункт 4).
+6. Сохранить результат в report.txt (пункт 5).
 
-Из корня проекта (CMake 3.16+, C++17)
+Для проверки своего проекта в пункте 1 указать путь к CMakeLists.txt, а в пункте 3 — к текстовому файлу с разрешёнными адресами репозиториев. Каждый адрес записать с новой строки.
 
-```sh
-cmake -S . -B build
-cmake --build build
-./build/sec3
-```
+Запуск модульных тестов
 
-Для запуска на [примере](example/CMakeLists.txt) выбрать пункты 1 и 3, оба раза оставить путь пустым и нажать Enter. Затем выбрать пункт 4. Из трёх репозиториев в [списке](allowed.txt) нет только sockpp. Результат можно сохранить в `report.txt` через пункт 5.
-
-## Тесты
-
-```sh
-cmake -S . -B build-tests -DBUILD_TESTING=ON
-cmake --build build-tests --target sec3_tests
-(cd build-tests && ctest --output-on-failure)
-```
+1. cmake -S . -B build-tests -DBUILD_TESTING=ON
+2. cmake --build build-tests --target sec3_tests
+3. ctest --test-dir build-tests --output-on-failure
