@@ -40,8 +40,9 @@ string RepositoryChecker::checkRepositories(const vector<Repository>& repos) con
         result << "\n" << repo.name << "\nАдрес: " << repo.url
                << "\nВерсия: " << (repo.tag.empty() ? "не указана" : repo.tag) << "\n";
 
-        if (repo.url.find('$') != string::npos) {
-            result << "Не проверен: адрес содержит переменную CMake\n";
+        if (repo.url.find("${") != string::npos || repo.url.find("$ENV{") != string::npos ||
+            repo.url.find("$CACHE{") != string::npos || repo.url.find("$<") != string::npos) {
+            result << "Не проверен: адрес содержит выражение CMake\n";
             unknown++;
         } else if (isAllowed(repo.url)) {
             result << "Разрешён\n";
