@@ -45,6 +45,21 @@ TEST(Parser, Comments) {
     EXPECT_EQ(parser.getRepositories()[0].url, "three");
 }
 
+TEST(Parser, BracketComment) {
+    CMakeParser parser;
+    parser.parse("#[=[\nFetchContent_Declare(fake GIT_REPOSITORY a)\n]=]\n"
+                 "FetchContent_Declare(real GIT_REPOSITORY b)");
+    ASSERT_EQ(parser.getRepositories().size(), 1u);
+    EXPECT_EQ(parser.getRepositories()[0].name, "real");
+}
+
+TEST(Parser, QuotedParenthesis) {
+    CMakeParser parser;
+    parser.parse("message(\"(\")\nFetchContent_Declare(lib GIT_REPOSITORY repo)");
+    ASSERT_EQ(parser.getRepositories().size(), 1u);
+    EXPECT_EQ(parser.getRepositories()[0].url, "repo");
+}
+
 TEST(Parser, MissingTag) {
     CMakeParser parser;
     parser.parse("FetchContent_Declare(a GIT_REPOSITORY repo)");
@@ -105,6 +120,20 @@ TEST(Checker, Variable) {
     string report = checker.checkRepositories(parser.getRepositories());
     EXPECT_NE(report.find("Не проверено: 1"), string::npos);
     EXPECT_NE(report.find("Нет в списке: 0"), string::npos);
+}
+
+TEST(Checker, LiteralDollar) {
+    RepositoryChecker checker;
+    string report = checker.checkRepositories({{"lib", "https://example.org/a$b.git", ""}});
+    EXPECT_NE(report.find("Нет в списке: 1"), string::npos);
+    EXPECT_NE(report.find("Не проверено: 0"), string::npos);
+}
+
+TEST(Checker, ReloadList) {
+    RepositoryChecker checker;
+    ASSERT_TRUE(checker.loadAllowed("testdata/allowed.txt"));
+    ASSERT_FALSE(checker.loadAllowed("missing-list.txt"));
+    EXPECT_FALSE(checker.isAllowed("https://github.com/SFML/SFML.git"));
 }
 
 TEST(Checker, ExampleReport) {
