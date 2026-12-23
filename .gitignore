@@ -1,0 +1,7 @@
+build/
+build-tests/
+.vscode/
+.DS_Store
+report.txt
+*.o
+*.a
